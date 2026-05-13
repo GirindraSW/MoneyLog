@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
 import '../widgets/add_transaction_sheet.dart';
 import '../widgets/summary_card.dart';
@@ -27,18 +28,32 @@ class HomeScreen extends StatelessWidget {
       appBar: _buildAppBar(context),
       body: Consumer<TransactionProvider>(
         builder: (context, provider, _) {
+          final now = DateTime.now();
+
+          final todayTransactions = provider.transactions.where((t) =>
+              t.date.year == now.year &&
+              t.date.month == now.month &&
+              t.date.day == now.day).toList();
+
+          final monthTransactions = provider.getTransactionsByMonth(
+            now.year,
+            now.month,
+          );
+          final monthTotal =
+              monthTransactions.fold(0.0, (sum, t) => sum + t.amount);
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SummaryCard(
-                totalExpenses: provider.totalExpenses,
-                transactionCount: provider.transactions.length,
+                totalExpenses: monthTotal,
+                transactionCount: monthTransactions.length,
               ),
               _buildSectionHeader(),
               Expanded(
-                child: provider.transactions.isEmpty
+                child: todayTransactions.isEmpty
                     ? _buildEmptyState()
-                    : _buildTransactionList(provider),
+                    : _buildTransactionList(todayTransactions),
               ),
             ],
           );
@@ -113,7 +128,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTransactionList(TransactionProvider provider) {
+  Widget _buildTransactionList(List<TransactionModel> transactions) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -131,7 +146,7 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: provider.transactions.length,
+          itemCount: transactions.length,
           separatorBuilder: (_, __) => const Divider(
             height: 1,
             indent: 74,
@@ -140,7 +155,7 @@ class HomeScreen extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             return TransactionListItem(
-              transaction: provider.transactions[index],
+              transaction: transactions[index],
             );
           },
         ),

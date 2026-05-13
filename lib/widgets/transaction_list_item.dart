@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -73,35 +75,42 @@ class TransactionListItem extends StatelessWidget {
   void _onDismissed(BuildContext context) {
     final provider = context.read<TransactionProvider>();
     final deletedTransaction = transaction;
+    final messenger = ScaffoldMessenger.of(context);
 
     provider.deleteTransaction(transaction.id);
 
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${transaction.category} dihapus',
-          style: const TextStyle(color: Colors.white),
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      messenger.clearSnackBars();
+      ScaffoldFeatureController? controller;
+      controller = messenger.showSnackBar(
+        SnackBar(
+          duration: const Duration(days: 1),
+          content: Text(
+            '${deletedTransaction.category} dihapus',
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFF1C1B1F),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: const Color(0xFFFFC107),
+            onPressed: () {
+              provider.addTransaction(
+                amount: deletedTransaction.amount,
+                category: deletedTransaction.category,
+                note: deletedTransaction.note,
+                date: deletedTransaction.date,
+              );
+              controller?.close();
+            },
+          ),
         ),
-        backgroundColor: const Color(0xFF1C1B1F),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        action: SnackBarAction(
-          label: 'Undo',
-          textColor: const Color(0xFFFFC107),
-          onPressed: () {
-            provider.addTransaction(
-              amount: deletedTransaction.amount,
-              category: deletedTransaction.category,
-              note: deletedTransaction.note,
-              date: deletedTransaction.date,
-            );
-          },
-        ),
-      ),
-    );
+      );
+      Timer(const Duration(seconds: 5), () => controller?.close());
+    });
   }
 
   Widget _buildItemContent(IconData icon, Color color) {

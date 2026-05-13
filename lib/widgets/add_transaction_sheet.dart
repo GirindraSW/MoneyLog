@@ -315,6 +315,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         TextField(
           controller: _noteController,
           maxLines: 1,
+          maxLength: 50,
           decoration: InputDecoration(
             hintText: 'Tambah catatan... (opsional)',
             hintStyle: const TextStyle(

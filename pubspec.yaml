@@ -46,6 +46,7 @@ dependencies:
   hive_flutter: ^1.1.0
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.1
   flutter_test:
     sdk: flutter
 
@@ -64,11 +65,15 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
-flutter:
+flutter_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/moneylog-logo-1024.png"
+  adaptive_icon_background: "#6750A4"
+  adaptive_icon_foreground: "assets/icon/moneylog-logo-1024.png"
+  min_sdk_android: 21
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
+flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
